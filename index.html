@@ -17,7 +17,7 @@
    COLOUR gold #ffd23f band, white cards with thick ink outlines, quest green, meme pink, alarm red
    TYPE DotGothic16 for figures and titles + M PLUS Rounded 1c for text
    LAYOUT laptop: band on top, two-column quest grid; phone: band, cards stacked, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14120d);--card:light-dark(#ffffff,#211e16);--ink:light-dark(#1b1a17,#f6efdc);--sub:light-dark(#6b6558,#b6ad97);--gold:#ffd23f;--gold2:#f2a900;--green:#22b573;--pink:#ff6fcf;--red:#ff4d5a;--blue:#3b8cff;--line:light-dark(#1b1a17,#f6efdc);--track:light-dark(#efe8d6,#3a352a)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14120d);--card:light-dark(#ffffff,#211e16);--ink:light-dark(#1b1a17,#f6efdc);--sub:light-dark(#6b6558,#b6ad97);--gold:#ffd23f;--gold2:#f2a900;--green:#22b573;--pink:#ff6fcf;--red:#ff4d5a;--blue:#3b8cff;--steel:#8ec5e6;--line:light-dark(#1b1a17,#f6efdc);--track:light-dark(#efe8d6,#3a352a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -47,8 +47,8 @@ header{background:var(--gold);color:#1b1a17;border-bottom:4px solid #1b1a17;padd
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;font-weight:700}
 .legend i{display:inline-block;width:10px;height:10px;border:2px solid #1b1a17;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .meta{font-size:13px;margin-top:6px;opacity:.8}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:4px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs button{border:0;background:none;padding:10px 4px;min-height:60px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:4px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{border:0;background:none;padding:10px 2px;min-height:60px;font-weight:800;font-size:12px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-selected=true]{color:var(--ink);background:color-mix(in srgb,var(--gold) 35%,transparent)}
 @media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:4px solid var(--line)}nav.tabs button{flex-direction:row;justify-content:center;gap:8px;font-size:15px}body{padding-bottom:40px}}
@@ -71,6 +71,9 @@ main{padding-top:18px}
 .btn:active{transform:translateY(3px);box-shadow:none}
 .btn.go{background:var(--green);color:#fff;flex:1}
 .btn.pk{background:var(--pink);color:#1b1a17;flex:1}
+.btn.sb{background:var(--steel);color:#1b1a17;flex:1}
+.memeband.subband{background:var(--steel)}
+.sell{background:var(--blue)}
 .btn.au{background:var(--gold);color:#1b1a17}
 .btn.dg{background:var(--red);color:#fff}
 .btn:focus-visible,.chip:focus-visible,nav.tabs button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -99,8 +102,8 @@ dialog h3{margin:0 0 12px;font-size:22px}
 label{display:block;font-size:13px;font-weight:800;margin:12px 0 4px}
 input,select,textarea{width:100%;font-size:16px;border:3px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-height:46px}
 textarea{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seg button{border:3px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px;font-weight:800;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{border:3px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px;font-weight:800;font-size:13px;padding:0 2px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1b1a17}
 .res{max-height:240px;overflow:auto;margin-top:8px;display:grid;gap:6px}
 .res button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px;min-height:44px}
@@ -147,6 +150,7 @@ table{width:100%;border-collapse:collapse}
 
 <nav class="tabs" role="tablist">
  <button role="tab" data-t="quest" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 21V4l7 3 7-3v12l-7 3-7-3"/></svg>クエスト</button>
+ <button role="tab" data-t="sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v1M12 15v1M3 9h-1M3 15h-1"/></svg>サブ</button>
  <button role="tab" data-t="meme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M8 8c-3-4 2-6 4 0 2-6 7-4 4 0"/></svg>ミーム箱</button>
  <button role="tab" data-t="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>気になる</button>
  <button role="tab" data-t="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>データ</button>
@@ -166,6 +170,15 @@ table{width:100%;border-collapse:collapse}
   </div>
   <div class="grid" id="memes"></div>
   <p class="note">ミームは目標枚数なし。値動きを眺めて楽しむ枠です。</p>
+ </section>
+ <section id="p-sub" hidden>
+  <div class="memeband subband">
+   <div><div class="rank">サブコインの合計</div><div class="total px" id="subtotal">¥0</div><div class="chg" id="subchg"></div></div>
+   <div class="slot" id="subslot" aria-hidden="true"></div>
+   <div style="grid-column:1/-1"><div class="qline"><span>総資産に占める割合</span><span id="subpct">0%</span></div><div class="share"><i id="subbar" style="width:0;background:#1b1a17"></i></div></div>
+  </div>
+  <div class="grid" id="subs"></div>
+  <p class="note">サブは目標枚数なし。総資産には含まれます。「編集」で売却の目安価格を入れておくと、その価格に届いたときに印が付きます。</p>
  </section>
  <section id="p-watch" hidden>
   <div class="sec-h"><h2 class="px">気になるリスト</h2></div>
@@ -192,7 +205,7 @@ table{width:100%;border-collapse:collapse}
 
 <dialog id="dAdd">
  <h3 class="px">コインを追加</h3>
- <div class="seg" id="addCat"><button data-c="quest" aria-pressed="true">クエスト</button><button data-c="meme" aria-pressed="false">ミーム</button><button data-c="watch" aria-pressed="false">気になる</button></div>
+ <div class="seg" id="addCat"><button data-c="quest" aria-pressed="true">クエスト</button><button data-c="sub" aria-pressed="false">サブ</button><button data-c="meme" aria-pressed="false">ミーム</button><button data-c="watch" aria-pressed="false">気になる</button></div>
  <label for="q">コインを検索（名前かシンボル）</label>
  <input id="q" placeholder="例: ethereum / PEPE" autocomplete="off">
  <div class="res" id="res"></div>
@@ -213,9 +226,10 @@ table{width:100%;border-collapse:collapse}
 
 <dialog id="dEdit">
  <h3 class="px" id="edT">編集</h3>
- <div class="seg" id="edCat"><button data-c="quest">クエスト</button><button data-c="meme">ミーム</button><button data-c="watch">気になる</button></div>
+ <div class="seg" id="edCat"><button data-c="quest">クエスト</button><button data-c="sub">サブ</button><button data-c="meme">ミーム</button><button data-c="watch">気になる</button></div>
  <label for="eQty">保有枚数</label><input id="eQty" type="number" inputmode="decimal" step="any" min="0">
  <div id="eTgtW"><label for="eTgt">目標枚数</label><input id="eTgt" type="number" inputmode="decimal" step="any" min="0"></div>
+ <div id="eSellW"><label for="eSell">売却の目安価格（<span id="eSellCur">円</span>・任意）</label><input id="eSell" type="number" inputmode="decimal" step="any" min="0" placeholder="この価格に届いたら印が付きます"></div>
  <label for="eMemo">メモ</label><input id="eMemo" maxlength="80" placeholder="例: 買い増しは押し目で">
  <div class="dlg-acts"><button class="btn dg" id="edDel">削除</button><button class="btn" data-close>やめる</button><button class="btn go" id="edOk">保存</button></div>
 </dialog>
@@ -232,6 +246,7 @@ const SAMPLE={cur:'jpy',sample:true,coins:[
  {id:'ondo-finance',sym:'ONDO',name:'Ondo',cat:'quest',qty:3000,tgt:3000,memo:''},
  {id:'aave',sym:'AAVE',name:'Aave',cat:'quest',qty:4,tgt:10,memo:''},
  {id:'morpho',sym:'MORPHO',name:'Morpho',cat:'quest',qty:250,tgt:1000,memo:''},
+ {id:'uniswap',sym:'UNI',name:'Uniswap',cat:'sub',qty:60,memo:'',sell:{jpy:1500}},
  {id:'pepe',sym:'PEPE',name:'Pepe',cat:'meme',qty:50000000,memo:''},
  {id:'dogecoin',sym:'DOGE',name:'Dogecoin',cat:'meme',qty:3000,memo:''},
  {id:'hyperliquid',sym:'HYPE',name:'Hyperliquid',cat:'watch',qty:0,memo:'買い時を待つ'},
@@ -293,6 +308,8 @@ function render(){
  const parts=S.held.filter(c=>valOf(c)>0).sort((a,b)=>valOf(b)-valOf(a));
  const memeV=parts.filter(c=>c.cat==='meme').reduce((a,c)=>a+valOf(c),0);
  const segs=parts.filter(c=>c.cat==='quest').map((c,i)=>({n:c.sym,v:valOf(c),col:PAL[i%PAL.length]}));
+ const subV=parts.filter(c=>c.cat==='sub').reduce((a,c)=>a+valOf(c),0);
+ if(subV)segs.push({n:'サブ',v:subV,col:'#8ec5e6'});
  if(memeV)segs.push({n:'ミーム',v:memeV,col:'#ff6fcf'});
  $('#alloc').innerHTML=segs.map(s=>{const w=s.v/S.total*100;return `<span style="width:${w}%;background:${s.col}">${w>9?esc(s.n):''}</span>`}).join('');
  $('#legend').innerHTML=segs.map(s=>`<span><i style="background:${s.col}"></i>${esc(s.n)} ${(s.v/S.total*100).toFixed(1)}%</span>`).join('');
@@ -322,6 +339,18 @@ function render(){
  $('#memes').innerHTML=ms.length?ms.map(c=>{const x=m(c);return `<article class="card" data-id="${esc(c.id)}"><div class="row">${icon(c)}<div class="nm"><b>${esc(c.sym)}</b><small>${esc(qty(c.qty))} 枚 · ${esc(price(x?.current_price))}</small></div><div class="val"><b class="px">${esc(money(valOf(c)))}</b><small class="${(x?.price_change_percentage_24h??0)>=0?'up':'dn'}">${esc(pct(x?.price_change_percentage_24h))}</small></div></div>
  <div class="share"><i style="width:${memeV?valOf(c)/memeV*100:0}%"></i></div><div class="qline" style="margin-top:4px;color:var(--sub)"><span>ミーム箱の ${memeV?(valOf(c)/memeV*100).toFixed(1):0}%</span><span>時価総額 ${esc(big(x?.market_cap))}</span></div>
  <div class="acts"><button class="btn pk" data-a="dep">＋ 枚数を追加</button><button class="btn" data-a="edit">編集</button></div></article>`}).join(''):'<div class="empty">ミームはまだ空っぽ。＋から「ミーム」を選んで追加。</div>';
+ // sub
+ const ss=st.coins.filter(c=>c.cat==='sub').sort((a,b)=>valOf(b)-valOf(a));
+ const schg=ss.reduce((a,c)=>a+chgOf(c),0);const sbs=subV-schg;
+ $('#subtotal').textContent=money(subV);
+ $('#subchg').innerHTML=subV?`<span class="${schg>=0?'up':'dn'}">24h ${schg>=0?'+':''}${esc(money(schg))} ${esc(pct(sbs?schg/sbs*100:null))}</span>`:'';
+ const sp=S.total?subV/S.total*100:0;$('#subpct').textContent=sp.toFixed(1)+'%';$('#subbar').style.width=sp+'%';
+ $('#subslot').innerHTML=[0,1,2].map(i=>{const c=ss[i];const u=c&&m(c)?.image;return `<span>${u&&/^https:\/\//.test(u)?`<img src="${esc(u)}" alt="">`:'<b class="px">?</b>'}</span>`}).join('');
+ $('#subs').innerHTML=ss.length?ss.map(c=>{const x=m(c);const sell=c.sell?.[st.cur];const hit=sell&&x&&x.current_price>=sell;return `<article class="card" data-id="${esc(c.id)}">${hit?'<span class="stamp px sell">目安到達</span>':''}<div class="row">${icon(c)}<div class="nm"><b>${esc(c.sym)}</b><small>${esc(qty(c.qty))} 枚 · ${esc(price(x?.current_price))}</small></div><div class="val"><b class="px">${esc(money(valOf(c)))}</b><small class="${(x?.price_change_percentage_24h??0)>=0?'up':'dn'}">${esc(pct(x?.price_change_percentage_24h))}</small></div></div>
+ <div class="share"><i style="width:${subV?valOf(c)/subV*100:0}%;background:var(--steel)"></i></div><div class="qline" style="margin-top:4px;color:var(--sub)"><span>サブの ${subV?(valOf(c)/subV*100).toFixed(1):0}%</span><span>時価総額 ${esc(big(x?.market_cap))}</span></div>
+ ${sell?`<div class="qline" style="margin-top:2px"><span>売却目安 ${esc(price(sell))}</span><span>${hit?'到達しています':x?'あと '+esc(((sell/x.current_price-1)*100).toFixed(1))+'%':''}</span></div>`:''}
+ ${c.memo?`<p class="note" style="margin:8px 0 0">${esc(c.memo)}</p>`:''}
+ <div class="acts"><button class="btn sb" data-a="dep">＋ 枚数を追加</button><button class="btn" data-a="edit">編集</button></div></article>`}).join(''):'<div class="empty">サブコインはまだありません。＋から「サブ」を選んで追加。</div>';
  // watch
  const ws=st.coins.filter(c=>c.cat==='watch');
  $('#watches').innerHTML=ws.length?ws.map(c=>{const x=m(c);return `<article class="card" data-id="${esc(c.id)}"><div class="row">${icon(c)}<div class="nm"><b>${esc(c.sym)}</b><small>${esc(c.name)} · 時価総額 ${esc(big(x?.market_cap))}${x?.market_cap_rank?' · #'+esc(x.market_cap_rank):''}</small></div><div class="val"><b class="px">${esc(price(x?.current_price))}</b><small class="${(x?.price_change_percentage_24h??0)>=0?'up':'dn'}">${esc(pct(x?.price_change_percentage_24h))}</small></div></div>
@@ -345,7 +374,7 @@ async function fetchPrices(manual){
 
 // tabs
 const tabs=[...document.querySelectorAll('nav.tabs button')];
-const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const s of ['quest','meme','watch','set'])$('#p-'+s).hidden=s!==t;$('#add').hidden=t==='set';if(t==='set')$('#io').value=JSON.stringify({cur:st.cur,coins:st.coins},null,1);try{sessionStorage.setItem(KEY+'.tab',t)}catch(e){}};
+const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const s of ['quest','sub','meme','watch','set'])$('#p-'+s).hidden=s!==t;$('#add').hidden=t==='set';if(t==='set')$('#io').value=JSON.stringify({cur:st.cur,coins:st.coins},null,1);try{sessionStorage.setItem(KEY+'.tab',t)}catch(e){}};
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 
@@ -363,7 +392,7 @@ $('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#addOk').addEventListener('click',()=>{if(!pick){toast('コインを選んでください');return}
  if(st.coins.some(c=>c.id===pick.id)){toast('もう登録されています');return}
  st.coins.push({...pick,cat:addCat,qty:addCat==='watch'?0:Math.max(0,+$('#aQty').value||0),tgt:addCat==='quest'?Math.max(0,+$('#aTgt').value||0):0,memo:''});
- save();$('#dAdd').close();show(addCat);toast(addCat==='quest'?'新しいクエスト開始！':addCat==='meme'?'ミーム箱に投入！':'偵察リストに追加');fetchPrices()});
+ save();$('#dAdd').close();show(addCat);toast(addCat==='quest'?'新しいクエスト開始！':addCat==='sub'?'サブ倉庫に追加':addCat==='meme'?'ミーム箱に投入！':'偵察リストに追加');fetchPrices()});
 
 // card actions
 let cur=null;
@@ -381,10 +410,10 @@ $('#depOk').addEventListener('click',()=>{const d=+$('#dQty').value;if(!d){toast
  const card=document.querySelector(`[data-id="${CSS.escape(cur.id)}"]`);card?.classList.add('pop');
  if(now&&!was){confetti();toast(cur.sym+' クエスト達成！')}else toast(d>0?`${cur.sym} +${qty(d)}枚${gain>0?'  EXP +'+gain:''}`:`${cur.sym} ${qty(d)}枚`)});
 let edCat='quest';
-const edUI=()=>{setSeg($('#edCat'),edCat);$('#eTgtW').hidden=edCat!=='quest';$('#eQty').parentElement;$('#eQty').previousElementSibling.hidden=$('#eQty').hidden=edCat==='watch'};
-function openEdit(){edCat=cur.cat;$('#edT').textContent=cur.sym+' を編集';$('#eQty').value=cur.qty;$('#eTgt').value=cur.tgt||'';$('#eMemo').value=cur.memo||'';edUI();$('#dEdit').showModal()}
+const edUI=()=>{setSeg($('#edCat'),edCat);$('#eTgtW').hidden=edCat!=='quest';$('#eSellW').hidden=edCat!=='sub';$('#eSellCur').textContent=st.cur==='usd'?'ドル':'円';$('#eQty').parentElement;$('#eQty').previousElementSibling.hidden=$('#eQty').hidden=edCat==='watch'};
+function openEdit(){edCat=cur.cat;$('#edT').textContent=cur.sym+' を編集';$('#eQty').value=cur.qty;$('#eTgt').value=cur.tgt||'';$('#eMemo').value=cur.memo||'';$('#eSell').value=cur.sell?.[st.cur]||'';edUI();$('#dEdit').showModal()}
 $('#edCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edCat=b.dataset.c;edUI()});
-$('#edOk').addEventListener('click',()=>{cur.cat=edCat;cur.qty=Math.max(0,+$('#eQty').value||0);cur.tgt=edCat==='quest'?Math.max(0,+$('#eTgt').value||0):0;cur.memo=$('#eMemo').value.trim();st.sample=false;save();$('#dEdit').close();render();toast('保存しました')});
+$('#edOk').addEventListener('click',()=>{cur.cat=edCat;cur.qty=Math.max(0,+$('#eQty').value||0);cur.tgt=edCat==='quest'?Math.max(0,+$('#eTgt').value||0):0;cur.memo=$('#eMemo').value.trim();if(edCat==='sub'){const v=+$('#eSell').value||0;cur.sell={...(cur.sell||{})};if(v>0)cur.sell[st.cur]=v;else delete cur.sell[st.cur]}st.sample=false;save();$('#dEdit').close();render();toast('保存しました')});
 let delArm=0;
 $('#edDel').addEventListener('click',()=>{if(Date.now()-delArm>3000){delArm=Date.now();$('#edDel').textContent='もう一度で削除';setTimeout(()=>$('#edDel').textContent='削除',3000);return}
  st.coins=st.coins.filter(c=>c!==cur);save();$('#dEdit').close();$('#edDel').textContent='削除';render();toast(cur.sym+' を削除しました')});
@@ -395,7 +424,7 @@ $('#refresh').addEventListener('click',()=>fetchPrices(true));
 // data
 $('#exp').addEventListener('click',async()=>{const t=JSON.stringify({cur:st.cur,coins:st.coins});$('#io').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch(e){$('#io').select();toast('選択した文字をコピーしてください')}});
 $('#imp').addEventListener('click',()=>{try{const s=JSON.parse($('#io').value);if(!Array.isArray(s.coins))throw 0;
- st={cur:s.cur==='usd'?'usd':'jpy',sample:false,coins:s.coins.filter(c=>c&&typeof c.id==='string').map(c=>({id:c.id,sym:String(c.sym||c.id).slice(0,12),name:String(c.name||c.id).slice(0,60),cat:['quest','meme','watch'].includes(c.cat)?c.cat:'watch',qty:Math.max(0,+c.qty||0),tgt:Math.max(0,+c.tgt||0),memo:String(c.memo||'').slice(0,80)}))};
+ st={cur:s.cur==='usd'?'usd':'jpy',sample:false,coins:s.coins.filter(c=>c&&typeof c.id==='string').map(c=>({id:c.id,sym:String(c.sym||c.id).slice(0,12),name:String(c.name||c.id).slice(0,60),cat:['quest','sub','meme','watch'].includes(c.cat)?c.cat:'watch',sell:{jpy:Math.max(0,+c.sell?.jpy||0)||undefined,usd:Math.max(0,+c.sell?.usd||0)||undefined},qty:Math.max(0,+c.qty||0),tgt:Math.max(0,+c.tgt||0),memo:String(c.memo||'').slice(0,80)}))};
  save();render();fetchPrices();toast('読み込みました')}catch(e){toast('読み込めませんでした。形式を確認してください')}});
 let wipeArm=0;
 $('#wipe').addEventListener('click',()=>{if(Date.now()-wipeArm>3000){wipeArm=Date.now();$('#wipe').textContent='もう一度で全部消す';setTimeout(()=>$('#wipe').textContent='全部消す',3000);return}
