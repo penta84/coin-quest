@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coin Quest">
+<meta name="theme-color" content="#ffd23f">
+<title>Coin Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* VOICE everyday + game: a pocket RPG status screen for your coin stash
+   IDEA the handheld game's "party & quest log" screen: gold treasury band, quest cards with HP-style bars
+   PICTURE treasury band: big total, level badge, XP bar, segmented allocation bar of every coin
+   COLOUR gold #ffd23f band, white cards with thick ink outlines, quest green, meme pink, alarm red
+   TYPE DotGothic16 for figures and titles + M PLUS Rounded 1c for text
+   LAYOUT laptop: band on top, two-column quest grid; phone: band, cards stacked, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14120d);--card:light-dark(#ffffff,#211e16);--ink:light-dark(#1b1a17,#f6efdc);--sub:light-dark(#6b6558,#b6ad97);--gold:#ffd23f;--gold2:#f2a900;--green:#22b573;--pink:#ff6fcf;--red:#ff4d5a;--blue:#3b8cff;--line:light-dark(#1b1a17,#f6efdc);--track:light-dark(#efe8d6,#3a352a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.px{font-family:"DotGothic16",monospace;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--gold);color:#1b1a17;border-bottom:4px solid #1b1a17;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:18px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;flex:1}
+.chip{border:3px solid #1b1a17;background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;min-height:44px;box-shadow:0 3px 0 #1b1a17}
+.chip:active{transform:translateY(3px);box-shadow:none}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:14px}
+.lv{width:92px;height:92px;border:4px solid #1b1a17;border-radius:18px;background:#1b1a17;color:var(--gold);display:grid;place-items:center;text-align:center;line-height:1;box-shadow:0 5px 0 #a87600}
+.lv b{font-size:38px;display:block}.lv small{font-size:13px}
+.rank{font-weight:800;font-size:14px}
+.total{font-size:clamp(34px,8vw,56px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chg{font-weight:800;font-size:15px;white-space:nowrap}
+.up{color:#0d7a45}.dn{color:#c21b2b}
+.xp{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:800}
+.bar{flex:1;height:14px;border:3px solid #1b1a17;border-radius:8px;background:#fff6d1;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#22b573 0 10px,#1a9b62 10px 12px);transition:width .6s}
+.alloc{display:flex;height:26px;border:3px solid #1b1a17;border-radius:8px;overflow:hidden;margin-top:14px;background:#fff6d1}
+.alloc span{height:100%;border-right:2px solid #1b1a17;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#1b1a17;overflow:hidden;white-space:nowrap}
+.alloc span:last-child{border-right:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;font-weight:700}
+.legend i{display:inline-block;width:10px;height:10px;border:2px solid #1b1a17;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.meta{font-size:13px;margin-top:6px;opacity:.8}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:4px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{border:0;background:none;padding:10px 4px;min-height:60px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{color:var(--ink);background:color-mix(in srgb,var(--gold) 35%,transparent)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:4px solid var(--line)}nav.tabs button{flex-direction:row;justify-content:center;gap:8px;font-size:15px}body{padding-bottom:40px}}
+main{padding-top:18px}
+.sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.sec-h h2{margin:0;font-size:26px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 5px 0 var(--line);position:relative}
+.row{display:flex;align-items:center;gap:10px}
+.ico{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);background:var(--track);flex:none;object-fit:cover}
+.nm{flex:1}.nm b{font-size:17px}.nm small{display:block;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val{text-align:right;white-space:nowrap}.val b{font-size:20px;display:block;line-height:1.2}.val small{font-size:13px;font-weight:800}
+.q{margin-top:12px}
+.qline{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:4px;gap:8px}
+.hp{height:20px;border:3px solid var(--line);border-radius:9px;background:var(--track);overflow:hidden;position:relative}
+.hp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--green) 0 14px,#1a9b62 14px 16px);transition:width .7s}
+.hp.done i{background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--gold2) 14px 16px)}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{border:3px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.go{background:var(--green);color:#fff;flex:1}
+.btn.pk{background:var(--pink);color:#1b1a17;flex:1}
+.btn.au{background:var(--gold);color:#1b1a17}
+.btn.dg{background:var(--red);color:#fff}
+.btn:focus-visible,.chip:focus-visible,nav.tabs button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stamp{position:absolute;top:10px;right:-6px;transform:rotate(8deg);background:var(--red);color:#fff;border:3px solid var(--line);border-radius:8px;padding:2px 8px;font-size:15px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:22px 0 6px}
+.bd{border:3px dashed var(--sub);border-radius:14px;padding:10px;font-size:13px;color:var(--sub);display:flex;gap:8px;align-items:center}
+.bd svg{width:32px;height:32px;flex:none}
+.bd.on{border-style:solid;border-color:var(--line);color:var(--ink);background:color-mix(in srgb,var(--gold) 30%,var(--card))}
+.bd b{display:block;font-size:14px}
+.memeband{background:var(--pink);color:#1b1a17;border:3px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 0 var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:16px}
+.memeband .total{font-size:clamp(30px,7vw,46px)}
+.slot{display:flex;gap:6px}
+.slot span{width:44px;height:52px;border:3px solid #1b1a17;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.slot img{width:34px;height:34px;border-radius:50%}
+@media(max-width:420px){.slot span{width:36px;height:44px}.slot img{width:28px;height:28px}.memeband .chg{font-size:13px}}
+.share{height:12px;border:2px solid var(--line);border-radius:6px;background:var(--track);overflow:hidden;margin-top:10px}
+.share i{display:block;height:100%;background:var(--pink)}
+.empty{border:3px dashed var(--sub);border-radius:16px;padding:28px 16px;text-align:center;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin:14px 0}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:21;width:64px;height:64px;border-radius:20px;border:4px solid #1b1a17;background:var(--red);color:#fff;font-size:34px;line-height:1;box-shadow:0 5px 0 #1b1a17}
+.fab:active{transform:translateY(5px);box-shadow:none}
+@media(min-width:900px){.fab{bottom:28px}}
+dialog{border:4px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:18px;width:min(520px,calc(100vw - 24px));box-shadow:0 8px 0 var(--line)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog h3{margin:0 0 12px;font-size:22px}
+label{display:block;font-size:13px;font-weight:800;margin:12px 0 4px}
+input,select,textarea{width:100%;font-size:16px;border:3px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-height:46px}
+textarea{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{border:3px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px;font-weight:800;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1b1a17}
+.res{max-height:240px;overflow:auto;margin-top:8px;display:grid;gap:6px}
+.res button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px;min-height:44px}
+.res button[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 45%,var(--bg))}
+.res img{width:24px;height:24px;border-radius:50%}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick button{border:2px solid var(--line);border-radius:10px;background:var(--bg);min-height:40px;padding:4px 12px;font-weight:800}
+.dlg-acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.dlg-acts .btn{flex:1}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:50;background:#1b1a17;color:var(--gold);border:3px solid var(--gold);border-radius:14px;padding:10px 18px;font-size:18px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{50%{transform:scale(1.08)}}
+.pop{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.pop{animation:none}.bar i,.hp i{transition:none}}
+table{width:100%;border-collapse:collapse}
+.set .card{margin-bottom:14px}
+.set p{margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1 class="px">COIN QUEST</h1>
+   <button class="chip" id="cur" aria-label="表示通貨を切り替え">¥ JPY</button>
+   <button class="chip" id="refresh">価格更新</button>
+  </div>
+  <div class="hero">
+   <div class="lv px" aria-label="レベル"><div><small>LV</small><b id="lvn">1</b></div></div>
+   <div>
+    <div class="rank" id="rank">見習い冒険者</div>
+    <div class="total px" id="total">¥0</div>
+    <div class="chg" id="chg"></div>
+    <div class="xp px"><span>EXP</span><div class="bar"><i id="xpbar" style="width:0"></i></div><span id="xptxt">0/100</span></div>
+   </div>
+  </div>
+  <div class="alloc" id="alloc" role="img" aria-label="資産の内訳"></div>
+  <div class="legend" id="legend"></div>
+  <div class="meta" id="meta">価格を読み込み中…</div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist">
+ <button role="tab" data-t="quest" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 21V4l7 3 7-3v12l-7 3-7-3"/></svg>クエスト</button>
+ <button role="tab" data-t="meme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M8 8c-3-4 2-6 4 0 2-6 7-4 4 0"/></svg>ミーム箱</button>
+ <button role="tab" data-t="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>気になる</button>
+ <button role="tab" data-t="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>データ</button>
+</nav>
+
+<main class="wrap">
+ <section id="p-quest">
+  <div class="sec-h"><h2 class="px">クエスト</h2><span class="note" id="qsum"></span></div>
+  <div class="grid" id="quests"></div>
+  <div class="badges" id="badges"></div>
+ </section>
+ <section id="p-meme" hidden>
+  <div class="memeband">
+   <div><div class="rank">ミーム箱の合計</div><div class="total px" id="memetotal">¥0</div><div class="chg" id="memechg"></div></div>
+   <div class="slot" id="slot" aria-hidden="true"></div>
+   <div style="grid-column:1/-1"><div class="qline"><span>総資産に占める割合</span><span id="memepct">0%</span></div><div class="share"><i id="memebar" style="width:0"></i></div></div>
+  </div>
+  <div class="grid" id="memes"></div>
+  <p class="note">ミームは目標枚数なし。値動きを眺めて楽しむ枠です。</p>
+ </section>
+ <section id="p-watch" hidden>
+  <div class="sec-h"><h2 class="px">気になるリスト</h2></div>
+  <div class="grid" id="watches"></div>
+ </section>
+ <section id="p-set" class="set" hidden>
+  <div class="sec-h"><h2 class="px">セーブデータ</h2></div>
+  <div class="card">
+   <p><b>データはこの端末のブラウザに保存されます。</b>パソコンとスマホで同じデータを使うときは、片方で「コピー」→もう片方で貼り付けて「読み込む」。</p>
+   <label for="io">セーブデータ（JSON）</label>
+   <textarea id="io" spellcheck="false"></textarea>
+   <div class="dlg-acts"><button class="btn au" id="exp">コピー</button><button class="btn" id="imp">読み込む</button></div>
+  </div>
+  <div class="card">
+   <p><b>はじめからやり直す</b></p>
+   <p class="note">最初に入っているのはサンプルデータです。全部消して自分のコインを登録しましょう。</p>
+   <div class="dlg-acts"><button class="btn dg" id="wipe">全部消す</button><button class="btn" id="sample">サンプルに戻す</button></div>
+  </div>
+  <p class="note">価格: CoinGecko（無料API）。1分ごとに自動更新。混雑時は少し待ってから「価格更新」を押してください。投資判断はご自身で。</p>
+ </section>
+</main>
+
+<button class="fab px" id="add" aria-label="コインを追加">+</button>
+
+<dialog id="dAdd">
+ <h3 class="px">コインを追加</h3>
+ <div class="seg" id="addCat"><button data-c="quest" aria-pressed="true">クエスト</button><button data-c="meme" aria-pressed="false">ミーム</button><button data-c="watch" aria-pressed="false">気になる</button></div>
+ <label for="q">コインを検索（名前かシンボル）</label>
+ <input id="q" placeholder="例: ethereum / PEPE" autocomplete="off">
+ <div class="res" id="res"></div>
+ <div id="addNums">
+  <label for="aQty">いま持っている枚数</label><input id="aQty" type="number" inputmode="decimal" step="any" min="0" value="0">
+  <div id="aTgtW"><label for="aTgt">目標枚数</label><input id="aTgt" type="number" inputmode="decimal" step="any" min="0"></div>
+ </div>
+ <div class="dlg-acts"><button class="btn" data-close>やめる</button><button class="btn go" id="addOk">追加する</button></div>
+</dialog>
+
+<dialog id="dDep">
+ <h3 class="px" id="depT">枚数を追加</h3>
+ <label for="dQty">増えた枚数（減ったときはマイナス）</label>
+ <input id="dQty" type="number" inputmode="decimal" step="any">
+ <div class="quick" id="dQuick"></div>
+ <div class="dlg-acts"><button class="btn" data-close>やめる</button><button class="btn go" id="depOk">記録する</button></div>
+</dialog>
+
+<dialog id="dEdit">
+ <h3 class="px" id="edT">編集</h3>
+ <div class="seg" id="edCat"><button data-c="quest">クエスト</button><button data-c="meme">ミーム</button><button data-c="watch">気になる</button></div>
+ <label for="eQty">保有枚数</label><input id="eQty" type="number" inputmode="decimal" step="any" min="0">
+ <div id="eTgtW"><label for="eTgt">目標枚数</label><input id="eTgt" type="number" inputmode="decimal" step="any" min="0"></div>
+ <label for="eMemo">メモ</label><input id="eMemo" maxlength="80" placeholder="例: 買い増しは押し目で">
+ <div class="dlg-acts"><button class="btn dg" id="edDel">削除</button><button class="btn" data-close>やめる</button><button class="btn go" id="edOk">保存</button></div>
+</dialog>
+
+<div class="toast px" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='coinquest.v1';
+const PAL=['#3b8cff','#22b573','#ff4d5a','#ffb020','#8a5cff','#00b8c4','#ff7a1a','#a3c41a','#ff6fcf','#7d6b4f'];
+const SAMPLE={cur:'jpy',sample:true,coins:[
+ {id:'ethereum',sym:'ETH',name:'Ethereum',cat:'quest',qty:2.4,tgt:5,memo:''},
+ {id:'chainlink',sym:'LINK',name:'Chainlink',cat:'quest',qty:180,tgt:300,memo:'ステーキングしたい'},
+ {id:'ondo-finance',sym:'ONDO',name:'Ondo',cat:'quest',qty:3000,tgt:3000,memo:''},
+ {id:'aave',sym:'AAVE',name:'Aave',cat:'quest',qty:4,tgt:10,memo:''},
+ {id:'morpho',sym:'MORPHO',name:'Morpho',cat:'quest',qty:250,tgt:1000,memo:''},
+ {id:'pepe',sym:'PEPE',name:'Pepe',cat:'meme',qty:50000000,memo:''},
+ {id:'dogecoin',sym:'DOGE',name:'Dogecoin',cat:'meme',qty:3000,memo:''},
+ {id:'hyperliquid',sym:'HYPE',name:'Hyperliquid',cat:'watch',qty:0,memo:'買い時を待つ'},
+ {id:'pendle',sym:'PENDLE',name:'Pendle',cat:'watch',qty:0,memo:''},
+ {id:'ethena',sym:'ENA',name:'Ethena',cat:'watch',qty:0,memo:''},
+ {id:'solana',sym:'SOL',name:'Solana',cat:'watch',qty:0,memo:''}]};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.coins))return s}catch(e){}return structuredClone(SAMPLE)};
+let st=load();
+let mk={};try{mk=JSON.parse(localStorage.getItem(KEY+'.mk'))||{}}catch(e){}
+let lastAt=0;try{lastAt=+localStorage.getItem(KEY+'.at')||0}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const sym=()=>st.cur==='usd'?'$':'¥';
+const money=v=>{v=v||0;const a=Math.abs(v);const d=st.cur==='usd'?(a<100?2:0):0;return (v<0?'-':'')+sym()+a.toLocaleString('ja-JP',{maximumFractionDigits:d,minimumFractionDigits:d})};
+const price=v=>{if(v==null)return '—';const a=Math.abs(v);let d=a>=1000?0:a>=1?2:Math.min(12,Math.ceil(-Math.log10(a))+3);return sym()+v.toLocaleString('ja-JP',{maximumFractionDigits:d,minimumFractionDigits:a>=1000?0:Math.min(d,2)})};
+const big=v=>{if(!v)return '—';if(st.cur==='usd'){return v>=1e9?'$'+(v/1e9).toFixed(1)+'B':'$'+(v/1e6).toFixed(0)+'M'}return v>=1e12?'¥'+(v/1e12).toFixed(2)+'兆':'¥'+Math.round(v/1e8).toLocaleString()+'億'};
+const qty=v=>(+v||0).toLocaleString('ja-JP',{maximumFractionDigits:8});
+const pct=v=>v==null?'':(v>=0?'▲':'▼')+Math.abs(v).toFixed(2)+'%';
+const m=c=>mk[st.cur]?.[c.id];
+const valOf=c=>(m(c)?.current_price||0)*(+c.qty||0);
+const chgOf=c=>{const x=m(c);if(!x||x.price_change_percentage_24h==null)return 0;const v=valOf(c);return v-v/(1+x.price_change_percentage_24h/100)};
+const icon=c=>{const u=m(c)?.image;return /^https:\/\//.test(u||'')?`<img class="ico" src="${esc(u)}" alt="" loading="lazy">`:`<span class="ico" aria-hidden="true"></span>`};
+let toastT;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2200)};
+const confetti=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=PAL[i%PAL.length];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=1.4+Math.random()+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}};
+
+const RANKS=[[1,'見習い冒険者'],[3,'駆け出しトレジャーハンター'],[6,'コイン収集家'],[10,'ベテラン冒険者'],[15,'ドラゴン級ホルダー'],[22,'伝説のクジラ']];
+const BADGES=[
+ ['はじめの一歩','コインを1つ登録',s=>s.coins.some(c=>c.cat!=='watch')],
+ ['折り返し地点','どれかが目標の50%',s=>s.coins.some(c=>c.cat==='quest'&&c.tgt>0&&c.qty/c.tgt>=.5)],
+ ['クエスト達成','どれかが目標100%',s=>s.coins.some(c=>c.cat==='quest'&&c.tgt>0&&c.qty>=c.tgt)],
+ ['三冠王','3つのクエストを達成',s=>s.coins.filter(c=>c.cat==='quest'&&c.tgt>0&&c.qty>=c.tgt).length>=3],
+ ['ミーム職人','ミームを3つ保有',s=>s.coins.filter(c=>c.cat==='meme'&&c.qty>0).length>=3],
+ ['偵察隊','気になるを5つ登録',s=>s.coins.filter(c=>c.cat==='watch').length>=5],
+ ['ミリオネア','総資産100万円',(s,t)=>t.jpy>=1e6],
+ ['クジラの兆し','総資産1000万円',(s,t)=>t.jpy>=1e7]];
+const trophy='<svg viewBox="0 0 32 32"><path d="M9 5h14v6a7 7 0 0 1-14 0z" fill="#ffd23f" stroke="currentColor" stroke-width="2"/><path d="M9 7H5a4 4 0 0 0 4 6M23 7h4a4 4 0 0 1-4 6M16 18v5M11 27h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+function stats(){
+ const held=st.coins.filter(c=>c.cat!=='watch');
+ const total=held.reduce((a,c)=>a+valOf(c),0),chg=held.reduce((a,c)=>a+chgOf(c),0);
+ const jp=mk.jpy?held.reduce((a,c)=>a+(mk.jpy[c.id]?.current_price||0)*(+c.qty||0),0):(st.cur==='jpy'?total:0);
+ const qs=st.coins.filter(c=>c.cat==='quest'&&c.tgt>0);
+ let xp=qs.reduce((a,c)=>a+Math.min(1,c.qty/c.tgt)*100,0);
+ const t={jpy:jp};const earned=BADGES.map(b=>b[2](st,t));
+ xp=Math.round(xp+earned.filter(Boolean).length*60);
+ return {held,total,chg,qs,xp,earned};
+}
+function render(){
+ const S=stats();
+ const lv=1+Math.floor(S.xp/100);
+ $('#lvn').textContent=lv;
+ $('#rank').textContent=RANKS.filter(r=>lv>=r[0]).pop()[1]+(st.sample?'（サンプルデータ）':'');
+ $('#total').textContent=money(S.total);
+ const base=S.total-S.chg;const cp=base?S.chg/base*100:null;
+ $('#chg').innerHTML=S.total?`<span class="${S.chg>=0?'up':'dn'}">24h ${S.chg>=0?'+':''}${esc(money(S.chg))} ${esc(pct(cp))}</span>`:'';
+ $('#xpbar').style.width=(S.xp%100)+'%';$('#xptxt').textContent=(S.xp%100)+'/100';
+ const parts=S.held.filter(c=>valOf(c)>0).sort((a,b)=>valOf(b)-valOf(a));
+ const memeV=parts.filter(c=>c.cat==='meme').reduce((a,c)=>a+valOf(c),0);
+ const segs=parts.filter(c=>c.cat==='quest').map((c,i)=>({n:c.sym,v:valOf(c),col:PAL[i%PAL.length]}));
+ if(memeV)segs.push({n:'ミーム',v:memeV,col:'#ff6fcf'});
+ $('#alloc').innerHTML=segs.map(s=>{const w=s.v/S.total*100;return `<span style="width:${w}%;background:${s.col}">${w>9?esc(s.n):''}</span>`}).join('');
+ $('#legend').innerHTML=segs.map(s=>`<span><i style="background:${s.col}"></i>${esc(s.n)} ${(s.v/S.total*100).toFixed(1)}%</span>`).join('');
+ $('#meta').textContent=lastAt?'価格: '+new Date(lastAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 時点（CoinGecko）':'価格を読み込み中…';
+ $('#cur').textContent=st.cur==='usd'?'$ USD':'¥ JPY';
+ // quests
+ const qs=st.coins.filter(c=>c.cat==='quest').sort((a,b)=>valOf(b)-valOf(a));
+ const done=qs.filter(c=>c.tgt>0&&c.qty>=c.tgt).length;
+ $('#qsum').textContent=qs.length?`達成 ${done} / ${qs.length}`:'';
+ $('#quests').innerHTML=qs.length?qs.map(c=>{const x=m(c);const p=c.tgt>0?Math.min(100,c.qty/c.tgt*100):0;const ok=c.tgt>0&&c.qty>=c.tgt;const left=Math.max(0,c.tgt-c.qty);
+  return `<article class="card" data-id="${esc(c.id)}">${ok?'<span class="stamp px">CLEAR!</span>':''}
+  <div class="row">${icon(c)}<div class="nm"><b>${esc(c.sym)}</b><small>${esc(c.name)} · ${esc(price(x?.current_price))} <span class="${(x?.price_change_percentage_24h??0)>=0?'up':'dn'}">${esc(pct(x?.price_change_percentage_24h))}</span></small></div>
+  <div class="val"><b class="px">${esc(money(valOf(c)))}</b><small>時価総額 ${esc(big(x?.market_cap))}</small></div></div>
+  <div class="q"><div class="qline"><span>${esc(qty(c.qty))} / ${c.tgt>0?esc(qty(c.tgt)):'目標未設定'} 枚</span><span>${c.tgt>0?(ok?'達成！':'あと '+esc(qty(left))+' 枚'):''}</span></div>
+  <div class="hp${ok?' done':''}" role="progressbar" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
+  ${c.tgt>0&&!ok&&x?`<div class="qline" style="margin-top:4px;color:var(--sub)"><span>${p.toFixed(1)}%</span><span>達成まで約 ${esc(money(left*x.current_price))}</span></div>`:''}</div>
+  ${c.memo?`<p class="note" style="margin:8px 0 0">${esc(c.memo)}</p>`:''}
+  <div class="acts"><button class="btn go" data-a="dep">＋ 枚数を追加</button><button class="btn" data-a="edit">編集</button></div></article>`}).join(''):'<div class="empty">まだクエストがありません。右下の＋からコインと目標枚数を登録しよう。</div>';
+ $('#badges').innerHTML=BADGES.map((b,i)=>`<div class="bd${S.earned[i]?' on':''}">${trophy}<div><b>${esc(b[0])}</b>${esc(b[1])}</div></div>`).join('');
+ // memes
+ const ms=st.coins.filter(c=>c.cat==='meme').sort((a,b)=>valOf(b)-valOf(a));
+ const mchg=ms.reduce((a,c)=>a+chgOf(c),0);const mb=memeV-mchg;
+ $('#memetotal').textContent=money(memeV);
+ $('#memechg').innerHTML=memeV?`<span class="${mchg>=0?'up':'dn'}">24h ${mchg>=0?'+':''}${esc(money(mchg))} ${esc(pct(mb?mchg/mb*100:null))}</span>`:'';
+ const mp=S.total?memeV/S.total*100:0;$('#memepct').textContent=mp.toFixed(1)+'%';$('#memebar').style.width=mp+'%';
+ $('#slot').innerHTML=[0,1,2].map(i=>{const c=ms[i];const u=c&&m(c)?.image;return `<span>${u&&/^https:\/\//.test(u)?`<img src="${esc(u)}" alt="">`:'<b class="px">?</b>'}</span>`}).join('');
+ $('#memes').innerHTML=ms.length?ms.map(c=>{const x=m(c);return `<article class="card" data-id="${esc(c.id)}"><div class="row">${icon(c)}<div class="nm"><b>${esc(c.sym)}</b><small>${esc(qty(c.qty))} 枚 · ${esc(price(x?.current_price))}</small></div><div class="val"><b class="px">${esc(money(valOf(c)))}</b><small class="${(x?.price_change_percentage_24h??0)>=0?'up':'dn'}">${esc(pct(x?.price_change_percentage_24h))}</small></div></div>
+ <div class="share"><i style="width:${memeV?valOf(c)/memeV*100:0}%"></i></div><div class="qline" style="margin-top:4px;color:var(--sub)"><span>ミーム箱の ${memeV?(valOf(c)/memeV*100).toFixed(1):0}%</span><span>時価総額 ${esc(big(x?.market_cap))}</span></div>
+ <div class="acts"><button class="btn pk" data-a="dep">＋ 枚数を追加</button><button class="btn" data-a="edit">編集</button></div></article>`}).join(''):'<div class="empty">ミームはまだ空っぽ。＋から「ミーム」を選んで追加。</div>';
+ // watch
+ const ws=st.coins.filter(c=>c.cat==='watch');
+ $('#watches').innerHTML=ws.length?ws.map(c=>{const x=m(c);return `<article class="card" data-id="${esc(c.id)}"><div class="row">${icon(c)}<div class="nm"><b>${esc(c.sym)}</b><small>${esc(c.name)} · 時価総額 ${esc(big(x?.market_cap))}${x?.market_cap_rank?' · #'+esc(x.market_cap_rank):''}</small></div><div class="val"><b class="px">${esc(price(x?.current_price))}</b><small class="${(x?.price_change_percentage_24h??0)>=0?'up':'dn'}">${esc(pct(x?.price_change_percentage_24h))}</small></div></div>
+ ${c.memo?`<p class="note" style="margin:8px 0 0">${esc(c.memo)}</p>`:''}<div class="acts"><button class="btn au" data-a="tq" style="flex:1">クエストにする</button><button class="btn" data-a="edit">編集</button></div></article>`}).join(''):'<div class="empty">気になるコインを＋から登録しよう。</div>';
+}
+
+let busy=false;
+async function fetchPrices(manual){
+ const ids=[...new Set(st.coins.map(c=>c.id))];if(!ids.length||busy){render();return}
+ busy=true;$('#refresh').textContent='更新中…';
+ try{
+  const r=await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=${st.cur}&ids=${encodeURIComponent(ids.join(','))}&per_page=250&price_change_percentage=24h`);
+  if(!r.ok)throw new Error(r.status);
+  const a=await r.json();mk[st.cur]={};for(const x of a)mk[st.cur][x.id]=x;
+  lastAt=Date.now();try{localStorage.setItem(KEY+'.mk',JSON.stringify(mk));localStorage.setItem(KEY+'.at',lastAt)}catch(e){}
+  if(st.cur==='usd'&&!mk.jpy){/* keep badges in yen */try{const r2=await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=jpy&ids=${encodeURIComponent(ids.join(','))}&per_page=250`);if(r2.ok){mk.jpy={};for(const x of await r2.json())mk.jpy[x.id]=x}}catch(e){}}
+  if(manual)toast('価格を更新しました');
+ }catch(e){toast(String(e.message)==='429'?'混雑中。1分ほど待って再更新':'価格を取得できませんでした')}
+ busy=false;$('#refresh').textContent='価格更新';render();
+}
+
+// tabs
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const s of ['quest','meme','watch','set'])$('#p-'+s).hidden=s!==t;$('#add').hidden=t==='set';if(t==='set')$('#io').value=JSON.stringify({cur:st.cur,coins:st.coins},null,1);try{sessionStorage.setItem(KEY+'.tab',t)}catch(e){}};
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+
+// add
+let addCat='quest',pick=null,sT;
+const setSeg=(el,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===v));
+const addUI=()=>{setSeg($('#addCat'),addCat);$('#addNums').hidden=addCat==='watch';$('#aTgtW').hidden=addCat!=='quest'};
+$('#addCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;addCat=b.dataset.c;addUI()});
+$('#add').addEventListener('click',()=>{const cur=tabs.find(b=>b.getAttribute('aria-selected')==='true').dataset.t;addCat=cur==='set'?'quest':cur;pick=null;$('#q').value='';$('#res').innerHTML='';$('#aQty').value=0;$('#aTgt').value='';addUI();$('#dAdd').showModal();$('#q').focus()});
+let hits=[];
+$('#q').addEventListener('input',()=>{clearTimeout(sT);const q=$('#q').value.trim();if(q.length<2){$('#res').innerHTML='';return}
+ sT=setTimeout(async()=>{try{const r=await fetch('https://api.coingecko.com/api/v3/search?query='+encodeURIComponent(q));if(!r.ok)throw 0;hits=((await r.json()).coins||[]).slice(0,12);
+  $('#res').innerHTML=hits.length?hits.map((h,i)=>`<button data-i="${i}" aria-pressed="${pick&&pick.id===h.id}">${/^https:\/\//.test(h.thumb||'')?`<img src="${esc(h.thumb)}" alt="">`:''}<span><b>${esc(h.symbol)}</b> ${esc(h.name)}${h.market_cap_rank?` <small>#${esc(h.market_cap_rank)}</small>`:''}</span></button>`).join(''):'<p class="note">見つかりませんでした</p>'}catch(e){$('#res').innerHTML='<p class="note">検索できませんでした。少し待ってもう一度。</p>'}},350)});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=hits[+b.dataset.i];pick={id:h.id,sym:String(h.symbol).toUpperCase(),name:h.name};$('#res').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#addOk').addEventListener('click',()=>{if(!pick){toast('コインを選んでください');return}
+ if(st.coins.some(c=>c.id===pick.id)){toast('もう登録されています');return}
+ st.coins.push({...pick,cat:addCat,qty:addCat==='watch'?0:Math.max(0,+$('#aQty').value||0),tgt:addCat==='quest'?Math.max(0,+$('#aTgt').value||0):0,memo:''});
+ save();$('#dAdd').close();show(addCat);toast(addCat==='quest'?'新しいクエスト開始！':addCat==='meme'?'ミーム箱に投入！':'偵察リストに追加');fetchPrices()});
+
+// card actions
+let cur=null;
+const byId=id=>st.coins.find(c=>c.id===id);
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;cur=byId(b.closest('[data-id]').dataset.id);if(!cur)return;
+ if(b.dataset.a==='dep'){$('#depT').textContent=cur.sym+' を追加';$('#dQty').value='';const step=cur.cat==='quest'&&cur.tgt>0?[cur.tgt*.01,cur.tgt*.05,cur.tgt*.1].map(v=>+v.toPrecision(2)):[1,10,100].map(v=>v*Math.pow(10,Math.max(0,Math.round(Math.log10(cur.qty||1))-1)));
+  $('#dQuick').innerHTML=step.map(v=>`<button data-v="${v}">+${esc(qty(v))}</button>`).join('')+(cur.cat==='quest'&&cur.tgt>cur.qty?`<button data-v="${cur.tgt-cur.qty}">目標まで</button>`:'');$('#dDep').showModal()}
+ if(b.dataset.a==='edit')openEdit();
+ if(b.dataset.a==='tq'){cur.cat='quest';openEdit();setSeg($('#edCat'),'quest');edCat='quest';edUI()}});
+$('#dQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)$('#dQty').value=+((+$('#dQty').value||0)+ +b.dataset.v).toPrecision(12)});
+$('#depOk').addEventListener('click',()=>{const d=+$('#dQty').value;if(!d){toast('枚数を入れてください');return}
+ const was=cur.cat==='quest'&&cur.tgt>0&&cur.qty>=cur.tgt;const before=stats().xp;
+ cur.qty=Math.max(0,+((+cur.qty||0)+d).toPrecision(15));if(st.sample)st.sample=false;save();$('#dDep').close();
+ const now=cur.cat==='quest'&&cur.tgt>0&&cur.qty>=cur.tgt;const gain=stats().xp-before;render();
+ const card=document.querySelector(`[data-id="${CSS.escape(cur.id)}"]`);card?.classList.add('pop');
+ if(now&&!was){confetti();toast(cur.sym+' クエスト達成！')}else toast(d>0?`${cur.sym} +${qty(d)}枚${gain>0?'  EXP +'+gain:''}`:`${cur.sym} ${qty(d)}枚`)});
+let edCat='quest';
+const edUI=()=>{setSeg($('#edCat'),edCat);$('#eTgtW').hidden=edCat!=='quest';$('#eQty').parentElement;$('#eQty').previousElementSibling.hidden=$('#eQty').hidden=edCat==='watch'};
+function openEdit(){edCat=cur.cat;$('#edT').textContent=cur.sym+' を編集';$('#eQty').value=cur.qty;$('#eTgt').value=cur.tgt||'';$('#eMemo').value=cur.memo||'';edUI();$('#dEdit').showModal()}
+$('#edCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edCat=b.dataset.c;edUI()});
+$('#edOk').addEventListener('click',()=>{cur.cat=edCat;cur.qty=Math.max(0,+$('#eQty').value||0);cur.tgt=edCat==='quest'?Math.max(0,+$('#eTgt').value||0):0;cur.memo=$('#eMemo').value.trim();st.sample=false;save();$('#dEdit').close();render();toast('保存しました')});
+let delArm=0;
+$('#edDel').addEventListener('click',()=>{if(Date.now()-delArm>3000){delArm=Date.now();$('#edDel').textContent='もう一度で削除';setTimeout(()=>$('#edDel').textContent='削除',3000);return}
+ st.coins=st.coins.filter(c=>c!==cur);save();$('#dEdit').close();$('#edDel').textContent='削除';render();toast(cur.sym+' を削除しました')});
+
+// header controls
+$('#cur').addEventListener('click',()=>{st.cur=st.cur==='jpy'?'usd':'jpy';save();render();fetchPrices()});
+$('#refresh').addEventListener('click',()=>fetchPrices(true));
+// data
+$('#exp').addEventListener('click',async()=>{const t=JSON.stringify({cur:st.cur,coins:st.coins});$('#io').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch(e){$('#io').select();toast('選択した文字をコピーしてください')}});
+$('#imp').addEventListener('click',()=>{try{const s=JSON.parse($('#io').value);if(!Array.isArray(s.coins))throw 0;
+ st={cur:s.cur==='usd'?'usd':'jpy',sample:false,coins:s.coins.filter(c=>c&&typeof c.id==='string').map(c=>({id:c.id,sym:String(c.sym||c.id).slice(0,12),name:String(c.name||c.id).slice(0,60),cat:['quest','meme','watch'].includes(c.cat)?c.cat:'watch',qty:Math.max(0,+c.qty||0),tgt:Math.max(0,+c.tgt||0),memo:String(c.memo||'').slice(0,80)}))};
+ save();render();fetchPrices();toast('読み込みました')}catch(e){toast('読み込めませんでした。形式を確認してください')}});
+let wipeArm=0;
+$('#wipe').addEventListener('click',()=>{if(Date.now()-wipeArm>3000){wipeArm=Date.now();$('#wipe').textContent='もう一度で全部消す';setTimeout(()=>$('#wipe').textContent='全部消す',3000);return}
+ st={cur:st.cur,sample:false,coins:[]};save();$('#wipe').textContent='全部消す';render();show('quest');toast('まっさらな冒険が始まる')});
+$('#sample').addEventListener('click',()=>{st=structuredClone(SAMPLE);save();render();fetchPrices();show('quest')});
+
+let t0='quest';try{t0=sessionStorage.getItem(KEY+'.tab')||'quest'}catch(e){}
+show(t0);render();fetchPrices();
+setInterval(()=>{if(!document.hidden)fetchPrices()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAt>60000)fetchPrices()});
+}
+</script>
+</body>
+</html>
